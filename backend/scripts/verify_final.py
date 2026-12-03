@@ -19,6 +19,7 @@ def request(method,path,data=None,role='gerente',status=200):
 
 def run():
     with psycopg.connect('postgresql://postgres@127.0.0.1:55432/ferreteria_final_test',autocommit=True) as c:
+        c.execute("ALTER DATABASE ferreteria_final_test SET timezone='UTC'")
         for n,role in enumerate(('gerente','vendedor','almacenero','cajero'),1):
             id=f'00000000-0000-4000-8000-{n:012}'
             c.execute('INSERT INTO auth.users VALUES(%s) ON CONFLICT DO NOTHING',(id,))

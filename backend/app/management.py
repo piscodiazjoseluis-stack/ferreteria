@@ -18,8 +18,8 @@ def audit(profile:Manager):
 def analytics(profile:Manager,desde:date,hasta:date):
     if desde>hasta: raise HTTPException(422,'Revisa las fechas del período.')
     params={'since':desde,'until':hasta}
-    base="""WITH periodo AS (SELECT v.* FROM ferreteria.ventas v WHERE fecha>=CAST(:since AS date) AT TIME ZONE 'America/Lima'
-      AND fecha<(CAST(:until AS date)+1) AT TIME ZONE 'America/Lima' AND NOT EXISTS(SELECT 1 FROM ferreteria.anulaciones a WHERE a.venta_id=v.id)) """
+    base="""WITH periodo AS (SELECT v.* FROM ferreteria.ventas v WHERE fecha>=CAST(:since AS date)::timestamp AT TIME ZONE 'America/Lima'
+      AND fecha<(CAST(:until AS date)+1)::timestamp AT TIME ZONE 'America/Lima' AND NOT EXISTS(SELECT 1 FROM ferreteria.anulaciones a WHERE a.venta_id=v.id)) """
     with user_connection(profile.id) as c:
         totals=c.execute(text(base+'SELECT count(*) AS comprobantes,coalesce(sum(total),0) AS vendido,coalesce(round(avg(total),2),0) AS ticket_promedio FROM periodo'),params).mappings().one()
         days=c.execute(text(base+"SELECT extract(isodow FROM fecha AT TIME ZONE 'America/Lima') AS dia,sum(total) AS importe FROM periodo GROUP BY 1 ORDER BY 1"),params).mappings().all()

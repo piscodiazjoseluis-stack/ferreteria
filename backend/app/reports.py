@@ -41,7 +41,7 @@ def report(profile:Annotated[Profile,Depends(current_profile)],
           m.motivo,m.usuario_nombre AS responsable FROM ferreteria.movimientos_inventario m JOIN ferreteria.productos p ON p.id=m.producto_id
           WHERE (:search='' OR p.nombre ILIKE :q OR p.codigo ILIKE :q OR m.motivo ILIKE :q)'''
         columns=['fecha','producto','codigo','estado','variacion','stock_anterior','stock_resultante','motivo','responsable']; amount=None; units='variacion'
-    where=" WHERE (CAST(:since AS date) IS NULL OR fecha>=CAST(:since AS date) AT TIME ZONE 'America/Lima') AND (CAST(:until AS date) IS NULL OR fecha<(CAST(:until AS date)+1) AT TIME ZONE 'America/Lima') AND (:owner='' OR responsable ILIKE :owner_q)"
+    where=" WHERE (CAST(:since AS date) IS NULL OR fecha>=CAST(:since AS date)::timestamp AT TIME ZONE 'America/Lima') AND (CAST(:until AS date) IS NULL OR fecha<(CAST(:until AS date)+1)::timestamp AT TIME ZONE 'America/Lima') AND (:owner='' OR responsable ILIKE :owner_q)"
     if tipo!='ventas': where+=' AND (:state=\'\' OR estado=:state)'
     else: where+=' AND (:payment=\'\' OR pago=:payment)'
     params={'manager':profile.rol in ('gerente','cajero'),'user':profile.id,'search':buscar.strip(),'q':f'%{buscar.strip()}%',
