@@ -17,6 +17,7 @@ export const money = (value: number) => new Intl.NumberFormat('es-PE', { style: 
 export const dateTime = (value: string) => new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Lima' }).format(new Date(value))
 export const stockState = (p: Product) => !p.activo ? 'inactivo' : p.stock === 0 ? 'agotado' : p.stock < p.stock_minimo ? 'bajo' : 'disponible'
 export const stateLabel: Record<string, string> = { inactivo: 'Inactivo', agotado: 'Agotado', bajo: 'Stock bajo', disponible: 'Disponible' }
+export const movementLabel = (type: string) => ({ saldo_inicial: 'Saldo inicial', entrada: 'Entrada', ajuste: 'Ajuste', compra: 'Compra recibida', venta: 'Venta', matizado: 'Consumo de matizado', preparacion: 'Producción de pintura', anulacion: 'Anulación de venta' } as Record<string, string>)[type] || type
 
 export async function api<T>(path: string, session: Session, init?: RequestInit): Promise<T> {
   const response = await fetch(`/api${path}`, { ...init, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}`, ...init?.headers } })
